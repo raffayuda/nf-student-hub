@@ -1,36 +1,177 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NF Student Hub
 
-## Getting Started
+Aplikasi kehidupan kampus terpadu untuk mahasiswa NF University. Dibangun dengan Next.js 16 (App Router), TypeScript, Prisma ORM, PostgreSQL, dan Shadcn UI.
 
-First, run the development server:
+## 🚀 Fitur
 
+### ✅ Fitur yang Tersedia
+
+- **Authentication** - Login dengan email dan password, support role-based access (Student, Lecturer, Admin)
+- **Dashboard** - Overview kegiatan, event mendatang, notifikasi, dan status UKT
+- **Pengumuman** - CRUD pengumuman dengan filter kategori (akademik, lomba, seminar, general)
+- **Event Kampus** - CRUD event, registrasi event, dan QR code tiket digital
+- **Chat Internal** - Chat real-time antara mahasiswa, dosen, dan admin
+- **Administrasi UKT** - Cek tagihan, upload bukti pembayaran, dan status verifikasi
+- **Courses** - Daftar mata kuliah yang diikuti
+- **Assignments** - Daftar tugas dan assignment
+- **Schedule** - Jadwal kegiatan mingguan
+
+## 🛠️ Teknologi
+
+- **Framework**: Next.js 16 (App Router)
+- **Language**: TypeScript
+- **ORM**: Prisma
+- **Database**: PostgreSQL
+- **UI**: Shadcn UI + Tailwind CSS
+- **Authentication**: NextAuth.js
+- **Icons**: Lucide React
+
+## 📦 Instalasi
+
+### Prerequisites
+
+- Node.js 18+ atau Bun
+- PostgreSQL database
+- Environment variables
+
+### Setup
+
+1. Clone repository
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <repository-url>
+cd nf_student_hub
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Install dependencies
+```bash
+bun install
+# atau
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Setup environment variables
+Buat file `.env` di root directory:
+```env
+DATABASE_URL="postgres://..."
+POSTGRES_URL="postgres://..."
+PRISMA_DATABASE_URL="prisma+postgres://..."
+NEXTAUTH_SECRET="your-secret-key"
+NEXTAUTH_URL="http://localhost:3000"
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. Setup database
+```bash
+bunx prisma generate
+bunx prisma db push
+```
 
-## Learn More
+5. Run development server
+```bash
+bun dev
+# atau
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+6. Buka browser di `http://localhost:3000`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 📁 Struktur Project
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+nf_student_hub/
+├── app/                    # Next.js App Router
+│   ├── api/                # API routes
+│   │   ├── auth/          # NextAuth routes
+│   │   ├── announcements/ # Pengumuman API
+│   │   ├── events/        # Event API
+│   │   ├── chat/          # Chat API
+│   │   └── ukt/           # UKT API
+│   ├── announcements/      # Halaman pengumuman
+│   ├── events/            # Halaman event
+│   ├── chat/              # Halaman chat
+│   ├── ukt/               # Halaman UKT
+│   ├── courses/           # Halaman courses
+│   ├── assignments/       # Halaman assignments
+│   ├── schedule/          # Halaman schedule
+│   └── login/             # Halaman login
+├── components/            # React components
+│   ├── ui/                # Shadcn UI components
+│   ├── sidebar.tsx        # Sidebar navigation
+│   ├── header.tsx         # Header component
+│   └── ...
+├── lib/                   # Utilities
+│   ├── prisma.ts          # Prisma client
+│   ├── auth.ts            # Auth utilities
+│   └── utils.ts           # General utilities
+├── prisma/                # Prisma schema
+│   └── schema.prisma      # Database schema
+└── types/                 # TypeScript types
+    └── next-auth.d.ts     # NextAuth types
+```
 
-## Deploy on Vercel
+## 🎨 Desain
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Aplikasi menggunakan desain modern, minimalis, dan clean dengan:
+- Dominasi warna monochrome (abu-abu, hitam, putih)
+- Spacing yang luas
+- Card shadows halus
+- Border muted
+- Icons dari Lucide React
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Inspirasi desain dari:
+- Linear
+- Vercel Dashboard
+- Raycast
+
+## 🔐 Authentication
+
+Aplikasi menggunakan NextAuth.js dengan credentials provider. Role yang tersedia:
+- **STUDENT** - Mahasiswa
+- **LECTURER** - Dosen
+- **ADMIN** - Administrator
+
+## 📊 Database Schema
+
+### Models Utama:
+- `User` - Pengguna (mahasiswa, dosen, admin)
+- `Course` - Mata kuliah
+- `CourseEnrollment` - Enrollmen mata kuliah
+- `Assignment` - Tugas
+- `Submission` - Submission tugas
+- `Announcement` - Pengumuman
+- `Event` - Event kampus
+- `EventRegistration` - Registrasi event
+- `ChatMessage` - Pesan chat
+- `Invoice` - Tagihan UKT
+- `PaymentProof` - Bukti pembayaran
+- `Schedule` - Jadwal
+
+## 🚧 Development
+
+### Scripts
+
+```bash
+# Development
+bun dev
+
+# Build
+bun build
+
+# Start production
+bun start
+
+# Database
+bunx prisma generate
+bunx prisma db push
+bunx prisma studio
+```
+
+## 📝 Catatan
+
+- Pastikan database PostgreSQL sudah running
+- Update environment variables sesuai dengan konfigurasi database Anda
+- Untuk production, pastikan `NEXTAUTH_SECRET` menggunakan secret key yang kuat
+- File upload untuk bukti pembayaran saat ini menggunakan placeholder URL, perlu diintegrasikan dengan storage service (S3, Cloudinary, dll)
+
+## 📄 License
+
+MIT

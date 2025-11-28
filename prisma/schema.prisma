@@ -1,0 +1,268 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("POSTGRES_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  studentId     String    @unique
+  name          String
+  email         String    @unique
+  password      String
+  role          String    @default("STUDENT") // STUDENT, LECTURER, ADMIN
+  avatar        String?
+  major         String?
+  year          Int?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  courses       CourseEnrollment[]
+  submissions   Submission[]
+  schedules     ScheduleParticipant[] @relation("ScheduleParticipants")
+  createdSchedules Schedule[] @relation("ScheduleCreator")
+  announcements Announcement[]
+  events        Event[]
+  eventRegistrations EventRegistration[]
+  sentMessages  ChatMessage[] @relation("SentMessages")
+  receivedMessages ChatMessage[] @relation("ReceivedMessages")
+  invoices      Invoice[]
+  paymentProofs PaymentProof[]
+}
+
+model Course {
+  id            String    @id @default(cuid())
+  code          String    @unique
+  name          String
+  description   String?
+  credits        Int
+  semester      String
+  instructor    String
+  room          String?
+  schedule      String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  enrollments   CourseEnrollment[]
+  assignments   Assignment[]
+  schedules     Schedule[]
+}
+
+model CourseEnrollment {
+  id            String    @id @default(cuid())
+  userId        String
+  courseId      String
+  grade         String?
+  status        String    @default("active") // active, completed, dropped
+  enrolledAt    DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course        Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@index([courseId])
+}
+
+model Assignment {
+  id            String    @id @default(cuid())
+  courseId      String
+  title         String
+  description   String?
+  dueDate       DateTime
+  maxScore      Int       @default(100)
+  type          String    @default("homework") // homework, quiz, project, exam
+  status        String    @default("published") // draft, published, closed
+  fileUrl       String?   // URL untuk file attachment
+  videoUrl      String?   // URL untuk video
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  course        Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  submissions   Submission[]
+
+  @@index([courseId])
+  @@index([dueDate])
+}
+
+model Submission {
+  id            String    @id @default(cuid())
+  assignmentId  String
+  userId        String
+  content       String?
+  fileUrl       String?
+  score         Int?
+  feedback      String?
+  submittedAt   DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  assignment    Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([assignmentId, userId])
+  @@index([userId])
+  @@index([assignmentId])
+}
+
+model Schedule {
+  id            String    @id @default(cuid())
+  courseId      String?
+  title         String
+  description   String?
+  startTime     DateTime
+  endTime       DateTime
+  type          String    @default("class") // class, exam, event, personal
+  location      String?
+  createdById   String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  createdBy     User      @relation("ScheduleCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  course        Course?   @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  participants  ScheduleParticipant[]
+
+  @@index([createdById])
+  @@index([startTime])
+  @@index([courseId])
+}
+
+model ScheduleParticipant {
+  id            String    @id @default(cuid())
+  scheduleId    String
+  userId        String
+  createdAt     DateTime  @default(now())
+
+  schedule      Schedule  @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  user          User      @relation("ScheduleParticipants", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([scheduleId, userId])
+  @@index([scheduleId])
+  @@index([userId])
+}
+
+model Announcement {
+  id            String    @id @default(cuid())
+  title         String
+  content       String
+  category      String    @default("general") // akademik, lomba, seminar, general
+  authorId      String
+  isPublished   Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  author        User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([authorId])
+  @@index([category])
+  @@index([createdAt])
+}
+
+model Event {
+  id            String    @id @default(cuid())
+  title         String
+  description   String?
+  category      String    @default("general") // seminar, lomba, event, workshop
+  location      String?
+  startDate     DateTime
+  endDate       DateTime
+  maxParticipants Int?
+  isPublished   Boolean   @default(true)
+  createdById   String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  createdBy     User      @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  registrations EventRegistration[]
+
+  @@index([createdById])
+  @@index([startDate])
+  @@index([category])
+}
+
+model EventRegistration {
+  id            String    @id @default(cuid())
+  eventId       String
+  userId        String
+  qrCode        String?   @unique
+  status        String    @default("registered") // registered, attended, cancelled
+  registeredAt  DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  event         Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([userId])
+  @@index([eventId])
+  @@index([qrCode])
+}
+
+model ChatMessage {
+  id            String    @id @default(cuid())
+  senderId      String
+  receiverId    String
+  content       String
+  isRead        Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sender        User      @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver      User      @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@index([senderId])
+  @@index([receiverId])
+  @@index([createdAt])
+}
+
+model Invoice {
+  id            String    @id @default(cuid())
+  userId        String
+  invoiceNumber String    @unique
+  amount        Decimal
+  dueDate       DateTime
+  semester      String
+  academicYear  String
+  status        String    @default("pending") // pending, paid, overdue, verified
+  description   String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  paymentProofs PaymentProof[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([dueDate])
+}
+
+model PaymentProof {
+  id            String    @id @default(cuid())
+  invoiceId     String
+  userId        String
+  fileUrl       String
+  fileName      String
+  amount        Decimal
+  paymentDate   DateTime
+  status        String    @default("pending") // pending, verified, rejected
+  verifiedBy   String?
+  verifiedAt    DateTime?
+  notes         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  invoice       Invoice   @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+  @@index([userId])
+  @@index([status])
+}
+
